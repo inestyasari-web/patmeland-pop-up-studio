@@ -56,8 +56,9 @@ async function loadRepoAssets(){
   try{
     const loaded=[];
     for(const item of files){
-      const url=new URL('assets/'+item.name,document.baseURI).href;
-      const response=await fetch(url);
+      const assetVersion='bg-clean-20261214';
+      const url=new URL('assets/'+encodeURIComponent(item.name),document.baseURI).href+'?v='+assetVersion;
+      const response=await fetch(url,{cache:'no-store'});
       if(!response.ok) throw new Error('Tidak dapat memuat '+item.name+' ('+response.status+').');
       const blob=await response.blob();
       const file=new File([blob],item.name,{type:blob.type||'image/png'});
@@ -68,7 +69,7 @@ async function loadRepoAssets(){
     layers=loaded.filter(l=>l.role!=='background');
     background=loaded.find(l=>l.role==='background')||null;
     renderLayerControls();renderPreviewLayers();
-    $('status').textContent='Berhasil memuat latar dan '+layers.length+' objek Patmeland.';
+    $('status').textContent='Berhasil memuat latar baru: '+background.file.name+' dan '+layers.length+' objek Patmeland.';
   }catch(err){
     $('status').textContent='Aset belum dapat dimuat otomatis. Pastikan aplikasi dijalankan dari hosting web yang menyajikan file PNG satu folder dengan index.html. '+err.message;
   }finally{$('loadAssets').disabled=false}
